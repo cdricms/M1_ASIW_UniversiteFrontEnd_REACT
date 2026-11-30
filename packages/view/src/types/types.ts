@@ -32,3 +32,9 @@ export interface UeResponse {
   message: string
   ue: Ue
 }
+
+/** Parcours dans lequel une UE est enseignée (forme renvoyée par /ues/:id/parcours) */
+export type ParcoursRef = Pick<Parcours, "id" | "nomParcours" | "anneeFormation">
+
+/** UE enrichie de ses parcours, pour l'affichage de la page UE */
+export type UeAvecParcours = Ue & { parcours: ParcoursRef[] }

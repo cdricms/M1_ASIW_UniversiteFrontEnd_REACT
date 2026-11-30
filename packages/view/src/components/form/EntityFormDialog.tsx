@@ -25,6 +25,8 @@ interface EntityFormDialogProps<TForm extends FieldValues, TResponse> {
   endpoint: string
   method: "POST" | "PUT"
   successMessage: string
+  /** Messages d'erreur spécifiques par code HTTP (ex. { 409: "Existe déjà" }) */
+  errorMessages?: Record<number, string>
   onSuccess?: (response: TResponse) => void
   isSubmitDisabled?: (form: UseFormReturn<TForm>) => boolean
   children: (form: UseFormReturn<TForm>) => ReactNode
@@ -41,6 +43,7 @@ export function EntityFormDialog<TForm extends FieldValues, TResponse>({
   endpoint,
   method,
   successMessage,
+  errorMessages,
   onSuccess,
   isSubmitDisabled,
   children,
@@ -54,11 +57,16 @@ export function EntityFormDialog<TForm extends FieldValues, TResponse>({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- uniquement à l'ouverture
   }, [open, reset])
 
-  const { submit, error } = useApi<TResponse, TForm>(endpoint, { method })
+  const { submit, error, status } = useApi<TResponse, TForm>(endpoint, {
+    method,
+  })
 
   useEffect(() => {
-    if (error) toast.add({ title: error })
-  }, [error])
+    if (!error) return
+    const message = (status !== null && errorMessages?.[status]) || error
+    toast.add({ title: message, type: "error" })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une fois par erreur
+  }, [error, status])
 
   const onSubmit = async (data: TForm) => {
     const res = await submit(data)

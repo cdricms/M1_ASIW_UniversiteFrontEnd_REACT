@@ -15,6 +15,8 @@ export default function useApi<TResult = unknown, TBody = unknown>(
 ) {
   const [data, setData] = useState<TResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Code HTTP de la dernière erreur (ex. 409 = doublon), null si succès
+  const [status, setStatus] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
 
   const bodyRef = useRef(body)
@@ -24,12 +26,14 @@ export default function useApi<TResult = unknown, TBody = unknown>(
     async (overrideBody?: TBody): Promise<TResult | null> => {
       setLoading(true)
       setError(null)
+      setStatus(null)
       try {
         const payload = overrideBody ?? bodyRef.current
         const res = await apiFetch(route, {
           method,
           body: payload === undefined ? undefined : JSON.stringify(payload),
         })
+        if (!res.ok) setStatus(res.status)
         if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
         const json = res.status === 204 ? null : ((await res.json()) as TResult)
         setData(json)
@@ -48,5 +52,5 @@ export default function useApi<TResult = unknown, TBody = unknown>(
     if (immediate) submit()
   }, [immediate, submit])
 
-  return { data, error, loading, submit }
+  return { data, error, status, loading, submit }
 }

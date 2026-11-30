@@ -15,7 +15,6 @@ const EMPTY_FORM: UeForm = { numeroUe: "", intitule: "" }
 interface UeFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Absent : création (POST). Présent : modification (PUT). */
   ue?: Ue
   onSuccess?: (ue: Ue) => void
 }
@@ -42,6 +41,7 @@ export function UeFormDialog({
       endpoint={isEdit ? `/ues/${ue.id}` : "/ues"}
       method={isEdit ? "PUT" : "POST"}
       successMessage={isEdit ? "UE modifiée." : "UE créée."}
+      errorMessages={{ 409: "Une UE avec ce numéro existe déjà." }}
       onSuccess={(res) => onSuccess?.(res.ue)}
     >
       {(form) => (
