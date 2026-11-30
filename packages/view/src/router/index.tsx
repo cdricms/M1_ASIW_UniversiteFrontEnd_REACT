@@ -3,6 +3,7 @@ import { features } from "@/config/features"
 import { ExercicesPage } from "@/features/exercices/ExercicesPage"
 import { HomePage } from "@/features/home/HomePage"
 import { ParcoursPage } from "@/features/parcours/ParcoursPage"
+import { UePage } from "@/features/ue/UePage"
 import {
   createRootRoute,
   createRoute,
@@ -27,6 +28,12 @@ const parcoursRoute = createRoute({
   component: ParcoursPage,
 })
 
+const ueRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ues",
+  component: UePage,
+})
+
 const exercicesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/exercices",
@@ -40,6 +47,7 @@ const exercicesRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   parcoursRoute,
+  ueRoute,
   exercicesRoute,
 ])
 

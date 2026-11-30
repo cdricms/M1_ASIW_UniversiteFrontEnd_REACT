@@ -17,3 +17,18 @@ export interface UpdateParcours {
   nomParcours?: string;
   anneeFormation?: number;
 }
+
+export interface UeForm {
+  numeroUe: string
+  intitule: string
+}
+
+export type Ue = UeForm & {
+  id: number
+  created_at: string
+}
+
+export interface UeResponse {
+  message: string
+  ue: Ue
+}

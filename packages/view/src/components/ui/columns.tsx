@@ -1,17 +1,17 @@
-import type { Column, ColumnDef } from "@tanstack/react-table"
+import type { Column, ColumnDef, RowData } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import type { Parcours } from "@/types/types"
+import type { Parcours, Ue } from "@/types/types"
 import type { features } from "@/lib/parcours-table.features"
 import { ParcoursActions } from "@/features/parcours/ParcoursActions"
 
 type F = typeof features
 
-function SortableHeader({
+function SortableHeader<TData extends RowData>({
   column,
   title,
 }: {
-  column: Column<F, Parcours>
+  column: Column<F, TData>
   title: string
 }) {
   const sorted = column.getIsSorted() // false | "asc" | "desc"
@@ -65,5 +65,22 @@ export const getParcoursColumns = (
     cell: ({ row }) => (
       <ParcoursActions parcours={row.original} onChanged={onChanged} />
     ),
+  },
+]
+
+export const getUeColumns = (): ColumnDef<F, Ue>[] => [
+  {
+    accessorKey: "numeroUe",
+    header: ({ column }) => <SortableHeader column={column} title="Numéro" />,
+  },
+  {
+    accessorKey: "intitule",
+    header: ({ column }) => <SortableHeader column={column} title="Intitulé" />,
+  },
+  {
+    accessorKey: "created_at",
+    header: ({ column }) => <SortableHeader column={column} title="Créée le" />,
+    cell: ({ row }) =>
+      new Date(row.getValue<string>("created_at")).toLocaleDateString("fr-FR"),
   },
 ]
